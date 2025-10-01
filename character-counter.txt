@@ -1,0 +1,15 @@
+                            {/* Character counter */}
+                            <div className="flex justify-end mt-1">
+                              <span
+                                className={`text-xs ${
+                                  vcDisc?.replace(/<[^>]*>/g, "").trim()
+                                    .length > 5000
+                                    ? "text-red-500 font-semibold"
+                                    : "text-gray-500"
+                                }`}
+                              >
+                                {vcDisc?.replace(/<[^>]*>/g, "").trim()
+                                  .length || 0}
+                                /5000 characters
+                              </span>
+                            </div>

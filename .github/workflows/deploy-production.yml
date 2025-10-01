@@ -1,0 +1,47 @@
+name: OTA FRONTEND APP DEPLOYMENT
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Checkout the code
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      # Add SSH Key
+      - name: Add SSH Key
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY_PRODUCTION }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$DEPLOY_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+
+      # Create .env file from secret
+      - name: Create .env file
+        env:
+          ENV_DEV: ${{ secrets.ENV_DEV }}
+        run: |
+          echo "$ENV_DEV" > .env
+
+      - name: Deploy to Server
+        env:
+          DEPLOY_SERVER: ${{ secrets.DEPLOY_SERVER_PRODUCTION }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          ssh -o StrictHostKeyChecking=no $DEPLOY_USER@$DEPLOY_SERVER << EOF
+            cd /home/ubuntu/ota-frontend
+            git stash
+            git pull origin main
+            export NVM_DIR=~/.nvm
+            source ~/.nvm/nvm.sh
+            yarn install
+            yarn run build --no-lint # Skip linting during build
+            pm2 reload frontend
+          EOF
